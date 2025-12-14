@@ -50,14 +50,43 @@ fn range_powerset(n: usize) -> Vec<Vec<usize>> {
     subsets.sort_by(|a,b| a.len().cmp(&b.len()));
     return subsets
 }
+
+fn check_configuration(indicator: &Vec<bool>, schematics: &Vec<Vec<usize>>, choices: &Vec<usize>) -> bool {
+    // Check if making 'choices' from 'schematic' equals 'indicator'
+    let mut state = indicator.clone();
+    for choice in choices.iter(){
+        let buttons = &schematics[*choice];
+        for button in buttons.iter(){
+            state[*button] ^= true;
+        }
+    }
+    // println!("Apply {:?} from {:?} to {:?} giving: {:?}", choices, schematics, indicator, state);
+    // We want all (lights) to be (off) false after undoing (doing) the operations
+    return state.iter().all(|x| !*x);
+}
+
+fn solve_problem(problem: &Problem) -> usize {
+    for choices in range_powerset(problem.schematics.len()){
+        if check_configuration(&problem.indicator, &problem.schematics, &choices){
+            return choices.len();
+        }
+    }
+    panic!()
+}
+
 fn main() {
-    let filename = "example.txt".to_string();
-    // let filename = "input.txt".to_string();
+    // let filename = "example.txt".to_string();
+    let filename = "input.txt".to_string();
     let problems = read_input(filename);
     // for problem in problems.iter(){
     //     println!("Indicator lights: {} Buttons: {}", problem.indicator.len(), problem.schematics.len())
     // }
     // println!("{:?}", problems[0]);
 
-    println!("{:?}", range_powerset(4));
+    // println!("{:?}", range_powerset(4));
+    let mut presses = 0;
+    for problem in problems.iter(){
+        presses += solve_problem(problem)
+    }
+    println!("{:?}", presses)
 }
